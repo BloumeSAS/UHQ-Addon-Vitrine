@@ -1,22 +1,84 @@
-# UHQ Addon — Vitrine
+<div align="center">
 
-Page d'accueil **publique** pour [UHQ Panel OS](https://github.com/BloumeSAS/UHQ-Panel-OS) : quand l'addon est actif, la page `/` du panel devient une vitrine pour les visiteurs **non connectés** (les utilisateurs connectés gardent leur tableau de bord).
+# 🌐 UHQ Vitrine Add-on
 
-- Logo et nom du site (Paramètres → Général), thème du panel, FR / EN.
-- **Catalogue par catégorie** avec prix, caractéristiques et stock — si l'addon [Orders](https://github.com/BloumeSAS/UHQ-Addon-Orders) est actif.
-- **Pays disponibles** et nombre de pays par catégorie (d'après le pool réel du panel).
-- **Simulateur de prix** : produit, quantité de Go, estimation de consommation (requêtes / jour).
-- Avantages, étapes, FAQ, contact : textes modifiables depuis le panel (page *Vitrine*, réservée aux admins).
+**A public landing page for visitors who are not signed in.**
 
-Fonctionne embarqué dans le panel (Extensions → Activer) ou en déploiement séparé (`docker-compose.yml`).
+Official free add-on for [UHQ Panel OS](https://github.com/BloumeSAS/UHQ-Panel-OS) — by [Bloume SAS](https://bloume.fr)
 
-## Variables d'environnement
-| Variable | Défaut | Rôle |
-|---|---|---|
-| `PORT` | `3106` | Port d'écoute |
-| `PANEL_URL` | `http://localhost:8000` | URL du panel |
-| `PANEL_API_KEY` | — | Clé API **maître** du panel (catégories, pays, sauvegarde) |
-| `ORDERS_URL` | — | URL de l'addon Orders (catalogue) |
-| `DB_PATH` | `./vitrine-data.json` | Fichier de configuration |
+[![Release](https://img.shields.io/github/v/release/BloumeSAS/UHQ-Addon-Vitrine?color=f97316)](https://github.com/BloumeSAS/UHQ-Addon-Vitrine/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-online-0ea5e9)](https://uhq-panel-os-docs.bloume.fr/addons/official/vitrine)
+[![Video](https://img.shields.io/badge/video-YouTube-red?logo=youtube)](https://youtu.be/1bPm8wEvaCQ)
 
-Licence MIT — © Bloume SAS
+🇬🇧 English · [🇫🇷 Français](README.fr.md)
+
+</div>
+
+---
+
+## Features
+
+- Catalogue by category with prices (from Orders)
+- Available countries, price simulator, benefits, FAQ, contact
+- Every section editable, French / English, preview before publishing
+- SEO settings
+
+▶️ **Video — install, test and tour:** https://youtu.be/1bPm8wEvaCQ
+
+## Requirements
+
+- UHQ Panel OS (latest version recommended)
+- Orders (recommended) add-on
+
+## Installation
+
+### Bundled (recommended)
+
+The add-on is already included in the UHQ Panel OS image. In the panel, open **Extensions**, find **Vitrine** and click **Enable**. Nothing else to configure: the panel starts it as an internal process and serves it under `/addon-proxy/vitrine/`.
+
+### Standalone (Docker)
+
+```bash
+docker run -d --name uhq-addon-vitrine -p 3106:3106 \
+  -e PANEL_URL=https://panel.example.com \
+  -e PANEL_API_KEY=your-panel-api-key \
+  -v uhq-addon-vitrine:/app/data \
+  ghcr.io/bloumesas/uhq-addon-vitrine:latest
+```
+
+Then add its URL in **Extensions → Add an add-on**.
+
+## Configuration
+
+| Variable | Description |
+|---|---|
+| `PORT` | Listening port (default `3106`) |
+| `PANEL_URL` | Panel URL (token verification, panel API) |
+| `PANEL_API_KEY` | Panel API key (Settings → API key): backups, e-mails, add-on to add-on calls |
+| `ORDERS_URL` | Orders add-on URL |
+| `DB_PATH` | Data file (JSON) |
+| `NODE_ENV` | `production` or `development` |
+
+## Security
+
+Every request is verified by the panel (`/api/panel/security/me`): roles are never read from the token alone. Add-on to add-on calls and backups require the panel API key (`X-Panel-Key`, constant-time comparison). Report vulnerabilities privately — see the [UHQ Panel OS security policy](https://github.com/BloumeSAS/UHQ-Panel-OS/blob/main/SECURITY.md).
+
+## Development
+
+```bash
+npm run install:all
+cd api && npm run start:dev   # API :3106
+cd web && npm run dev         # Vite dev server
+npm run build                 # web + api
+```
+
+When bundled in the panel image, the web app is built with `--base="/addon-proxy/vitrine/"`.
+
+## Documentation
+
+https://uhq-panel-os-docs.bloume.fr/addons/official/vitrine
+
+## License
+
+[MIT](LICENSE) © [Bloume SAS](https://bloume.fr)
