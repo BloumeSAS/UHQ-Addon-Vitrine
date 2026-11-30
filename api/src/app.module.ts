@@ -18,7 +18,7 @@ function resolveWebDist(): string {
   imports: [
     ServeStaticModule.forRoot({
       rootPath: resolveWebDist(),
-      exclude: ['/api/(.*)'],
+      exclude: ['/api/{*path}'],
       serveStaticOptions: { index: false },
     }),
     VitrineModule,
